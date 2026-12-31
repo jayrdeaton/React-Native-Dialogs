@@ -2,6 +2,8 @@
 
 Dialogs, pages and a ready-made Settings screen for apps built with [React Native Paper](https://reactnativepaper.com/).
 
+**[Live demo](https://rific.jaydeaton.com/demos/dialogs)**
+
 - **`ConfirmDialog`**: a question with one or two buttons.
 - **The parts it's made of** (`OverlayBackdrop`, `OverlayCard`, `DialogHeader`, `SecondaryButton`), for a card of your own that looks like the rest.
 - **`Page`**: a title, a back arrow and a scrolling page, for stats, history and the like.
