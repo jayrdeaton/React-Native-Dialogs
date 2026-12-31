@@ -1,0 +1,21 @@
+import { createContext, type ReactNode, useContext, useMemo } from 'react'
+import type { StyleProp, TextStyle } from 'react-native'
+
+// An app's own lettering for titles and labels, set once at its root (AlphaTastic's title font, 2026-11-19). `title` letters Page's
+// title, `label` the small capital headings of Settings and of any package that reads useLettering. Each is laid over the component's
+// own type. Without the provider nothing changes. Dialog titles have DialogHeaderStyleProvider.
+export interface Lettering {
+  title?: StyleProp<TextStyle>
+  label?: StyleProp<TextStyle>
+}
+
+const LetteringContext = createContext<Lettering>({})
+
+export function LetteringProvider({ title, label, children }: Lettering & { children: ReactNode }) {
+  const value = useMemo(() => ({ title, label }), [title, label])
+  return <LetteringContext.Provider value={value}>{children}</LetteringContext.Provider>
+}
+
+export function useLettering(): Lettering {
+  return useContext(LetteringContext)
+}

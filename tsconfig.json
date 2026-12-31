@@ -1,0 +1,10 @@
+{
+  "extends": "@infinitetoken/tsconfig/react-native",
+  "compilerOptions": {
+    // Without the preset's react-native condition: it sends the @rific packages' types to their raw source, which needs peers of theirs
+    // that this package doesn't have. The other condition is the fleet's stay on React Native 0.88's older types (@infinitetoken/tsconfig's
+    // TODO.md says when it goes).
+    "customConditions": ["react-native-legacy-deep-imports"]
+  },
+  "include": ["src"]
+}
