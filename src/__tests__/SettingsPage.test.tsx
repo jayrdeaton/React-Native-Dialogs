@@ -64,7 +64,7 @@ describe('SettingsPage', () => {
     it("fills the window, square and unblurred, on the theme's surface", () => {
       render(settings())
 
-      expect(lastProps(Dialog)).toMatchObject({ visible: true, blur: false })
+      expect(lastProps(Dialog)).toMatchObject({ visible: true, blur: false, animation: 'slide' })
       expect(flatStyle(lastProps(Dialog).style)).toMatchObject({ alignSelf: 'stretch', position: 'absolute', left: 0, borderRadius: 0, width: 402, maxWidth: 402 })
       expect(lastProps(Page)).toMatchObject({ title: 'Settings', bg: '#00000f', fg: '#000002' })
     })
@@ -77,17 +77,18 @@ describe('SettingsPage', () => {
       expect(lastProps(Page).insets).toMatchObject({ top: 59, bottom: 34 })
     })
 
-    it("closes with its arrow and with Android's back", () => {
+    it("closes with its close button and with Android's back", () => {
       const onDismiss = jest.fn()
       render(settings({ onDismiss }))
 
+      expect(lastProps(Page).closeButton).toBe(true)
       lastProps(Page).onBack()
       // auto-paper's Dialog calls it for the hardware button.
       lastProps(Dialog).onDismiss()
       expect(onDismiss).toHaveBeenCalledTimes(2)
     })
 
-    it('draws nothing before it first opens, then stays mounted so its closing fade plays', () => {
+    it('draws nothing before it first opens, then stays mounted so it can slide away', () => {
       const { rerender } = render(settings({ visible: false }))
       expect(ScreenFrame).not.toHaveBeenCalled()
 

@@ -44,7 +44,7 @@ src/
   Lettering.tsx        - LetteringProvider: an app's own type for titles and labels
   SecondaryButton.tsx  - the outlined button
   useCompactDialog.ts  - whether a card has little height
-  Page.tsx             - a title, a back arrow and a scrolling page
+  Page.tsx             - a title, a back arrow (or a close button) and a scrolling page
   ScrollHold.tsx       - holds a Page still while a menu on it is open (Android)
   ScreenFrame.tsx      - a filling view with its own portal host, pass-through touches or a capped width
   SettingIcon.tsx      - the badge at the front of a settings row
@@ -79,6 +79,7 @@ src/
 
 - **In a window wider than tall there's no header band:** the arrow stands in the corner and the page runs the full height. `maxContentWidth` is side padding there, not a wrapper, since Android drops only the scroller's direct children.
 - **On Android it drops children scrolled off the page** (`removeClippedSubviews`), which took a long stats page from 45 to 60 fps on a slow phone. So nothing may draw outside its own box, and an open menu holds the page still (`useHoldScroll`). Never switch the dropping off on a mounted page: that takes half a second on that phone.
+- **`closeButton` is for a page that opens over the screen it's on,** as Settings does: the X is where the games' cog is (8pt in from the window's top and right insets), so one spot opens and closes it, and it replaces the arrow so there's one way out (Jay, 2026-12-31). A page the app navigates to (Stats) keeps the arrow.
 - **`hitSlop` stays opt-in** (Jay). Whoever passes it checks what's next to the arrow.
 
 ## Settings
@@ -91,7 +92,7 @@ src/
 - **`links`** go to a page that lists the games, never to a list of them (Jay): a list would need a release of every app whenever one is added. No address of ours goes in this package. They open with `Linking.openURL`, so a game in play on the web isn't left.
 - **Check for Updates asks in a `ConfirmDialog`,** since there the player asked. An update that arrives by itself is `@rific/updater/toast`'s toast, never a dialog. So `useUpdater` here has `autoCheck: false`.
 - **Every press goes through feedback-press,** the Appearance picker's segments too.
-- **How it's mounted:** one Portal holding a `ScreenFrame` with a portal host of its own, from the first open on and then kept, so the closing fade plays and its questions open above it. Not before the first open: mounted always, it threw in any test that drew a screen without Paper's provider.
+- **How it's mounted:** one Portal holding a `ScreenFrame` with a portal host of its own, from the first open on and then kept, so it can slide away and its questions open above it. It slides up from the bottom and back (Jay, 2026-12-31), where every card fades: `animation='slide'` on auto-paper's `Dialog`. Not before the first open: mounted always, it threw in any test that drew a screen without Paper's provider.
 - **How it fills the window:** auto-paper's `Dialog`, absolute and stretched, past its wrapper's insets by a negative `top` and `bottom`. Its width is the window's in points, never `100%`, which React Native takes from inside the parent's padding there.
 
 ## Testing

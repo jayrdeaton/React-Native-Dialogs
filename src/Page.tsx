@@ -15,7 +15,7 @@ type MD3TextVariant = 'displayLarge' | 'displayMedium' | 'displaySmall' | 'headl
 // The content's padding from the edges of its column.
 const CONTENT_SIDE = 20
 // In a landscape window the arrow stands beside the page, so the page keeps clear of it: its 8pt from the edge, its 40pt box in
-// Paper's 6pt margins. The same on both sides, so the page is centered.
+// Paper's 6pt margins. The same on both sides, so the page is centered, and as clear of a close button in the other corner.
 const BACK_GUTTER = 60
 // The landscape page's first line is the arrow's: its box's height, 8pt and that margin down. The page starts under the status
 // bar, where there is one (an iPad, Android), so nothing scrolls beneath it.
@@ -29,9 +29,12 @@ export interface PageProps {
   // The title's lettering over its variant (an app's own title font), as DialogHeaderStyleProvider's titleStyle is for dialogs.
   titleStyle?: StyleProp<TextStyle>
   onBack: () => void
-  // The arrow's accessibility label. Without one, VoiceOver and TalkBack announce only "button".
+  // An X in the right corner in place of the arrow, for a page opened over the screen it's on, from a button in that corner (Settings
+  // and its cog): the same spot opens and closes it (Jay, 2026-12-31). A page the app went to keeps the arrow.
+  closeButton?: boolean
+  // The arrow's accessibility label, or the X's. Without one, VoiceOver and TalkBack announce only "button".
   backLabel?: string
-  // Extra touch area on the arrow: the target is the 40pt box, so 4 makes it 48pt, and nothing visible moves.
+  // Extra touch area on the arrow or the X: the target is the 40pt box, so 4 makes it 48pt, and nothing visible moves.
   hitSlop?: number | Insets
   insets: { top: number; left: number; bottom: number; right: number }
   // The page's own tabs, first on it. In a landscape window they're the line beside the arrow, and the title, which names the
@@ -52,13 +55,13 @@ export interface PageProps {
   children: ReactNode
 }
 
-// A full screen under a Back arrow and a title: the content scrolls, and an optional reset asks before it erases anything. It has no
+// A full screen under a Back arrow (or beside a close button) and a title: the content scrolls, and an optional reset asks before it erases anything. It has no
 // opinion on what's on it.
 //
 // In a landscape window there is no header band: on a phone held sideways it kept a sixth of the height whatever was scrolled to
 // (Jay, 2026-11-30). The arrow stays in the window's corner, and the page beside it runs the window's whole height, the title its first
 // line, scrolling away with the rest. One element tree either way, so turning the phone remounts nothing on the page.
-export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack, backLabel = 'Back', hitSlop, insets, tabs, maxContentWidth, onReset, resetLabel = 'Reset', resetConfirmTitle = 'Reset Everything?', resetConfirmBody = 'This cannot be undone.', fg: fgOverride, bg: bgOverride, children }: PageProps) {
+export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack, closeButton = false, backLabel = closeButton ? 'Close' : 'Back', hitSlop, insets, tabs, maxContentWidth, onReset, resetLabel = 'Reset', resetConfirmTitle = 'Reset Everything?', resetConfirmBody = 'This cannot be undone.', fg: fgOverride, bg: bgOverride, children }: PageProps) {
   const { dark, colors } = useAutoPaperTheme()
   const { title: lettering } = useLettering()
   const [confirmResetVisible, setConfirmResetVisible] = useState(false)
@@ -82,12 +85,16 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
       {title}
     </Text>
   )
+  const leave = <IconButton icon={closeButton ? 'close' : 'arrow-left'} iconColor={fg} size={24} hitSlop={hitSlop} onPress={onBack} accessibilityLabel={backLabel} />
+  // With the X the title starts where the content does.
+  const headerSides = closeButton ? { paddingLeft: landscape ? 0 : CONTENT_SIDE, paddingRight: 8 + insets.right } : { paddingLeft: 8 + insets.left }
 
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
-      <View style={[styles.header, landscape && styles.corner, { paddingTop: 8 + insets.top, paddingLeft: 8 + insets.left }]} pointerEvents={landscape ? 'box-none' : undefined}>
-        <IconButton icon='arrow-left' iconColor={fg} size={24} hitSlop={hitSlop} onPress={onBack} accessibilityLabel={backLabel} />
+      <View style={[styles.header, closeButton && styles.closeHeader, landscape && [styles.corner, closeButton ? styles.cornerRight : styles.cornerLeft], { paddingTop: 8 + insets.top }, headerSides]} pointerEvents={landscape ? 'box-none' : undefined}>
+        {!closeButton && leave}
         {!landscape && titleText}
+        {closeButton && leave}
       </View>
 
       {/* Fades out at an edge while there is more past it (Jay, 2026-10-16: every scrolling screen alike). */}
@@ -124,6 +131,9 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
 }
 
 const styles = StyleSheet.create({
+  closeHeader: {
+    justifyContent: 'space-between'
+  },
   container: {
     flex: 1
   },
@@ -135,10 +145,15 @@ const styles = StyleSheet.create({
   },
   // Over the page beside it: the header's place in the tree is before the page's.
   corner: {
-    left: 0,
     position: 'absolute',
     top: 0,
     zIndex: 1
+  },
+  cornerLeft: {
+    left: 0
+  },
+  cornerRight: {
+    right: 0
   },
   firstLine: {
     justifyContent: 'center',

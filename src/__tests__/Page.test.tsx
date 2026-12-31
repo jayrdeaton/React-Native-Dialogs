@@ -202,6 +202,47 @@ describe('Page', () => {
     })
   })
 
+  // Jay, 2026-12-31: Settings closes from the spot its cog opened it from.
+  describe('with a close button', () => {
+    const setWindow = (width: number, height: number) => (useWindowDimensions as jest.Mock).mockReturnValue({ width, height, scale: 3, fontScale: 1 })
+    const buttons = () => (IconButton as jest.Mock).mock.calls.map((c) => c[0])
+    const header = () => Object.assign({}, ...viewStyles().find((styles) => styles.some((style) => 'paddingRight' in style))!)
+    const insets = { top: 24, left: 62, right: 34, bottom: 0 }
+    const page = (onBack = jest.fn()) => (
+      <Page title='Settings' onBack={onBack} closeButton insets={insets}>
+        <Text>section content</Text>
+      </Page>
+    )
+
+    afterEach(() => setWindow(402, 874))
+
+    it('draws an X in place of the arrow, which calls onBack', () => {
+      const onBack = jest.fn()
+      render(page(onBack))
+
+      expect(buttons()).toHaveLength(1)
+      expect(buttons()[0]).toMatchObject({ icon: 'close', accessibilityLabel: 'Close' })
+      buttons()[0].onPress()
+      expect(onBack).toHaveBeenCalledTimes(1)
+    })
+
+    it('puts it at the right edge, with the title where the content starts', () => {
+      render(page())
+
+      expect(header()).toMatchObject({ justifyContent: 'space-between', paddingTop: 32, paddingLeft: 20, paddingRight: 42 })
+      expect(header().position).toBeUndefined()
+    })
+
+    it('stands in the right corner of a landscape window', () => {
+      setWindow(874, 402)
+      render(page())
+
+      expect(header()).toMatchObject({ position: 'absolute', top: 0, right: 0, paddingRight: 42 })
+      expect(header().left).toBeUndefined()
+      expect(renderedTexts()).toEqual(['Settings', 'section content'])
+    })
+  })
+
   it("letters its title in a game's own title style", () => {
     render(
       <Page title='Stats' titleStyle={LETTERING} onBack={jest.fn()} insets={INSETS}>

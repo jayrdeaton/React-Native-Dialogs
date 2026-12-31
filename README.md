@@ -6,7 +6,7 @@ Dialogs, pages and a ready-made Settings screen for apps built with [React Nativ
 
 - **`ConfirmDialog`**: a question with one or two buttons.
 - **The parts it's made of** (`OverlayBackdrop`, `OverlayCard`, `DialogHeader`, `SecondaryButton`), for a card of your own that looks like the rest.
-- **`Page`**: a title, a back arrow and a scrolling page, for stats, history and the like.
+- **`Page`**: a title, a back arrow (or a close button) and a scrolling page, for stats, history and the like.
 - **`SettingsPage`**: the settings most apps share (sound, haptics, appearance, updates), with room for your own.
 
 Everything takes its colors from the app's theme, light or dark. iOS, Android and the web.
@@ -31,7 +31,7 @@ npm install @rific/updater
 | `react-native` | >=0.76.0 | |
 | `react-native-paper` | >=5.0.0 | |
 | `react-native-safe-area-context` | >=5.0.0 | |
-| `@rific/auto-paper` | >=0.16.0 | The theme, and the blur behind a card |
+| `@rific/auto-paper` | >=0.21.0 | The theme, and the blur behind a card |
 | `@rific/core` | >=0.6.0 | |
 | `@rific/feedback-press` | >=0.16.0 | The sound and haptic of every press |
 | `@rific/scroll-view` | >=1.3.0 | |
@@ -149,10 +149,11 @@ export default function History() {
 | Prop | Type | Default | |
 |------|------|---------|---|
 | `title` | `string` | required | |
-| `onBack` | `() => void` | required | |
+| `onBack` | `() => void` | required | What the arrow, or the close button, does |
+| `closeButton` | `boolean` | `false` | An X in the right corner in place of the arrow, for a page that opens over the screen it's on |
 | `insets` | `{ top, left, bottom, right }` | required | The safe area, from `useSafeAreaInsets()` |
-| `backLabel` | `string` | `'Back'` | What a screen reader calls the arrow |
-| `hitSlop` | `number \| Insets` | | Makes the arrow easier to hit. Check what's next to it first |
+| `backLabel` | `string` | `'Back'`, or `'Close'` with `closeButton` | What a screen reader calls the arrow or the X |
+| `hitSlop` | `number \| Insets` | | Makes the arrow or the X easier to hit. Check what's next to it first |
 | `titleVariant`, `titleStyle` | | `'headlineSmall'` | The title's type |
 | `tabs` | `ReactNode` | | A row of tabs, first on the page |
 | `maxContentWidth` | `number` | | The widest the content gets, in a landscape window |
@@ -162,7 +163,7 @@ export default function History() {
 | `resetConfirmBody` | `string` | `'This cannot be undone.'` | |
 | `fg`, `bg` | `string` | white on black, or black on white | |
 
-In a window wider than it is tall there's no header: the arrow stands in the corner and the content runs the full height beside it.
+In a window wider than it is tall there's no header: the arrow or the X stands in its corner and the content runs the full height beside it.
 
 **On Android, children scrolled off the page are taken off the screen,** which keeps a long page smooth. So put sections straight inside `Page` rather than in one wrapper, and draw nothing outside a section's own box. A menu that opens past its section would vanish with it, so while one is open, call `useHoldScroll(open)` in it: the page stays still until it closes. `useScrollHold` and `ScrollHoldProvider` are the other half, for a scrolling page of your own.
 
@@ -181,7 +182,7 @@ import { useUpdateErrorToast } from '@rific/updater/toast'
 />
 ```
 
-It opens over whatever screen it's on, so it needs no route and what's under it stays mounted. The arrow and Android's back button close it.
+It slides up over whatever screen it's on, so it needs no route and what's under it stays mounted. The X in its right corner and Android's back button close it. Put the button that opens it (a cog) in the same corner, and one spot does both.
 
 Each setting is read from the package it belongs to, so there's nothing to hand in, and a row shows only where it does something:
 

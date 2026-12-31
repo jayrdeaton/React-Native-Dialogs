@@ -98,7 +98,7 @@ export function SettingsPage({ visible, onDismiss, version, leading, children, r
     onError: onUpdateError,
     onInfo: (title, message) => setInfoMessage({ title, message })
   })
-  // Mounted from the first open on and then kept, so the closing fade still plays after `visible` turns false. Not before: a screen that
+  // Mounted from the first open on and then kept, so the page still slides away after `visible` turns false. Not before: a screen that
   // never opens Settings has no extra layer, and the Portal mounts at open time, above any mounted earlier.
   const [opened, setOpened] = useState(visible)
   if (visible && !opened) setOpened(true)
@@ -128,10 +128,10 @@ export function SettingsPage({ visible, onDismiss, version, leading, children, r
     <Portal>
       {/* A host of its own, so the page and the cards opened from it share one. */}
       <ScreenFrame portalHost passThrough>
-        {/* auto-paper's Dialog with its card stretched over the whole window, status bar and home indicator included, so the page fades,
+        {/* auto-paper's Dialog with its card stretched over the whole window, status bar and home indicator included, so the page slides up,
           takes Android's back button and closes as a dialog does. Never blurred: what's behind it is a whole screen. */}
-        <Dialog visible={visible} onDismiss={onDismiss} blur={false} style={[styles.page, { bottom: -insets.bottom, maxWidth: window.width, top: -insets.top, width: window.width }]}>
-          <Page title='Settings' onBack={onDismiss} hitSlop={4} insets={insets} maxContentWidth={PAGE_MAX_WIDTH} fg={colors.onSurface} bg={colors.surface}>
+        <Dialog visible={visible} onDismiss={onDismiss} animation='slide' blur={false} style={[styles.page, { bottom: -insets.bottom, maxWidth: window.width, top: -insets.top, width: window.width }]}>
+          <Page title='Settings' onBack={onDismiss} closeButton hitSlop={4} insets={insets} maxContentWidth={PAGE_MAX_WIDTH} fg={colors.onSurface} bg={colors.surface}>
             <View style={styles.sections}>
               {has(leading) && leading}
 
