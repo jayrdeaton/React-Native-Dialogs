@@ -46,11 +46,11 @@ describe("a dialog in the player's own color", () => {
   })
 
   it('leaves a destructive one in the danger red', () => {
-    const { danger, onDanger } = (useAutoPaperTheme as jest.Mock)().colors
+    const { danger, onDanger, surface } = (useAutoPaperTheme as jest.Mock)().colors
     const { unmount } = inPicked(<ConfirmDialog visible destructive title='Delete?' message='' confirmLabel='Delete' icon='trash-can-outline' onConfirm={jest.fn()} />)
     expect(button('Delete')).toMatchObject({ buttonColor: danger, textColor: onDanger })
-    expect(titleColor('Delete?')).toBe(danger)
-    expect(icons('trash-can-outline').map((props) => props.color)).toEqual([danger])
+    expect(titleColor('Delete?')).toBe(`${danger} on ${surface}`)
+    expect(icons('trash-can-outline').map((props) => props.color)).toEqual([`${danger} on ${surface}`])
     unmount()
   })
 

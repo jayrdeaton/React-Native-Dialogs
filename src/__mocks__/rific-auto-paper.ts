@@ -2,6 +2,9 @@ import React from 'react'
 
 export const getColorRoles = jest.fn((_accent: string, _bg: string) => ({ onColor: '#ffffff' }))
 
+// Says what it was asked for, so a test can tell the shade from the color it came from.
+export const getReadableColor = jest.fn((color: string, background: string) => `${color} on ${background}`)
+
 // Only the theme this package reads, each color its own so a test can tell them apart.
 export const useAutoPaperTheme = jest.fn(() => ({
   dark: false,

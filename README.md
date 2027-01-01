@@ -79,7 +79,7 @@ import { ConfirmDialog } from '@rific/dialogs'
 | `onCancel` | `() => void` | | Cancel, and Android's back button |
 | `icon` | `string` | `'help-circle-outline'` | Beside the title |
 | `iconColor` | `string` | the title's | The icon alone |
-| `destructive` | `boolean` | `false` | The title, icon and button in the theme's `danger` color |
+| `destructive` | `boolean` | `false` | The button in the theme's `danger` color, and the title and icon in a shade of it that reads on the card |
 
 It closes only when you set `visible` to `false`. While it's open it always takes Android's back button, so the screen under it never does. On a card with one button, pass `onCancel` anyway if back should close it.
 

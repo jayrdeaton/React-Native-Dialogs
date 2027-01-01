@@ -1,4 +1,4 @@
-import { useAutoPaperTheme } from '@rific/auto-paper'
+import { getReadableColor, useAutoPaperTheme } from '@rific/auto-paper'
 import { Button } from '@rific/feedback-press'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { BackHandler, StyleSheet, View } from 'react-native'
@@ -61,7 +61,8 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLab
   if (!visible) return null
 
   const { fill, onFill } = destructive ? { fill: colors.danger, onFill: colors.onDanger } : accent
-  const header = destructive ? { color: colors.danger } : accentHeaderProps(accent)
+  // The theme's danger is a fill, the same dark red in light mode and dark, so on a dark card its title takes a lighter shade that reads.
+  const header = destructive ? { color: getReadableColor(colors.danger, colors.surface) } : accentHeaderProps(accent)
   const showCancel = cancelLabel !== undefined && onCancel !== undefined
 
   return (

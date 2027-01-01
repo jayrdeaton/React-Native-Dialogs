@@ -108,10 +108,10 @@ describe('ConfirmDialog', () => {
     unmount()
   })
 
-  it('opens with DialogHeader: the icon and title in the accent, the danger role when destructive', () => {
+  it('opens with DialogHeader: the icon and title in the accent, or a shade of danger that reads on the card when destructive', () => {
     const { unmount } = render(<ConfirmDialog {...baseProps} destructive />)
 
-    expect(lastHeaderProps()).toEqual(expect.objectContaining({ icon: 'help-circle-outline', title: 'Start a new game?', color: '#00000b' }))
+    expect(lastHeaderProps()).toEqual(expect.objectContaining({ icon: 'help-circle-outline', title: 'Start a new game?', color: '#00000b on #00000f' }))
     expect(lastHeaderProps().iconColor).toBeUndefined()
     unmount()
   })
@@ -119,7 +119,7 @@ describe('ConfirmDialog', () => {
   it('hands the header an icon color of its own, keeping the accent for the title', () => {
     const { unmount } = render(<ConfirmDialog {...baseProps} icon='flag' iconColor='#ffffff' destructive />)
 
-    expect(lastHeaderProps()).toEqual(expect.objectContaining({ icon: 'flag', color: '#00000b', iconColor: '#ffffff' }))
+    expect(lastHeaderProps()).toEqual(expect.objectContaining({ icon: 'flag', color: '#00000b on #00000f', iconColor: '#ffffff' }))
     unmount()
   })
 
