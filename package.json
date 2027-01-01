@@ -1,6 +1,6 @@
 {
   "name": "@rific/dialogs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Dialogs, pages and a ready-made Settings screen for React Native Paper: a themed confirm dialog, the card, header and buttons to build your own from, a scrolling page under a back arrow, and the settings every app has",
   "keywords": [
     "confirm",
