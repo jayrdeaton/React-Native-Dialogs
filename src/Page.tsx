@@ -14,10 +14,10 @@ type MD3TextVariant = 'displayLarge' | 'displayMedium' | 'displaySmall' | 'headl
 
 // The content's padding from the edges of its column.
 const CONTENT_SIDE = 20
-// In a landscape window the arrow stands beside the page, so the page keeps clear of it: its 8pt from the edge, its 40pt box in
+// In a wide window (below) the arrow stands beside the page, so the page keeps clear of it: its 8pt from the edge, its 40pt box in
 // Paper's 6pt margins. The same on both sides, so the page is centered, and as clear of a close button in the other corner.
 const BACK_GUTTER = 60
-// The landscape page's first line is the arrow's: its box's height, 8pt and that margin down. The page starts under the status
+// The wide page's first line is the arrow's: its box's height, 8pt and that margin down. The page starts under the status
 // bar, where there is one (an iPad, Android), so nothing scrolls beneath it.
 const FIRST_LINE_TOP = 14
 const FIRST_LINE_HEIGHT = 40
@@ -37,11 +37,10 @@ export interface PageProps {
   // Extra touch area on the arrow or the X: the target is the 40pt box, so 4 makes it 48pt, and nothing visible moves.
   hitSlop?: number | Insets
   insets: { top: number; left: number; bottom: number; right: number }
-  // The page's own tabs, first on it. In a landscape window they're the line beside the arrow, and the title, which names the
+  // The page's own tabs, first on it. In a wide window they're the line beside the arrow, and the title, which names the
   // picked one, isn't drawn.
   tabs?: ReactNode
-  // Cap on the page's width in a landscape window only, centered (ScreenFrame's would move the arrow in from the window's corner with
-  // the page). Omit for no cap.
+  // Cap on the page's width, centered (ScreenFrame's would move the arrow in from the window's corner with the page). Omit for no cap.
   maxContentWidth?: number
   // Adds a reset button under the page's content, which asks in a ConfirmDialog first. The words are the app's: only it knows what the
   // reset erases.
@@ -58,9 +57,11 @@ export interface PageProps {
 // A full screen under a Back arrow (or beside a close button) and a title: the content scrolls, and an optional reset asks before it erases anything. It has no
 // opinion on what's on it.
 //
-// In a landscape window there is no header band: on a phone held sideways it kept a sixth of the height whatever was scrolled to
+// In a wide window there is no header band: on a phone held sideways it kept a sixth of the height whatever was scrolled to
 // (Jay, 2026-11-30). The arrow stays in the window's corner, and the page beside it runs the window's whole height, the title its first
-// line, scrolling away with the rest. One element tree either way, so turning the phone remounts nothing on the page.
+// line, scrolling away with the rest. Wide is a window wider than tall, or one with room for the arrow beside a capped page: an iPad
+// held upright, whose pages ran its full width until 2027-01-01 (Jay), and which now looks the same both ways up. One element tree
+// either way, so turning the device remounts nothing on the page.
 export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack, closeButton = false, backLabel = closeButton ? 'Close' : 'Back', hitSlop, insets, tabs, maxContentWidth, onReset, resetLabel = 'Reset', resetConfirmTitle = 'Reset Everything?', resetConfirmBody = 'This cannot be undone.', fg: fgOverride, bg: bgOverride, children }: PageProps) {
   const { dark, colors } = useAutoPaperTheme()
   const { title: lettering } = useLettering()
@@ -78,8 +79,10 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
   const bg = bgOverride ?? (dark ? '#000000' : '#FFFFFF')
 
   const { width, height } = useWindowDimensions()
-  const landscape = width > height
-  const side = landscape ? Math.max(BACK_GUTTER + Math.max(insets.left, insets.right), maxContentWidth === undefined ? 0 : (width - maxContentWidth) / 2 + CONTENT_SIDE) : CONTENT_SIDE
+  const beside = BACK_GUTTER + Math.max(insets.left, insets.right)
+  const capped = maxContentWidth === undefined ? 0 : (width - maxContentWidth) / 2 + CONTENT_SIDE
+  const wide = width > height || capped >= beside
+  const side = Math.max(wide ? beside : CONTENT_SIDE, capped)
   const titleText = (
     <Text variant={titleVariant} style={[styles.title, { color: fg }, lettering, titleStyle]}>
       {title}
@@ -87,19 +90,19 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
   )
   const leave = <IconButton icon={closeButton ? 'close' : 'arrow-left'} iconColor={fg} size={24} hitSlop={hitSlop} onPress={onBack} accessibilityLabel={backLabel} />
   // With the X the title starts where the content does.
-  const headerSides = closeButton ? { paddingLeft: landscape ? 0 : CONTENT_SIDE, paddingRight: 8 + insets.right } : { paddingLeft: 8 + insets.left }
+  const headerSides = closeButton ? { paddingLeft: wide ? 0 : CONTENT_SIDE, paddingRight: 8 + insets.right } : { paddingLeft: 8 + insets.left }
 
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
-      <View style={[styles.header, closeButton && styles.closeHeader, landscape && [styles.corner, closeButton ? styles.cornerRight : styles.cornerLeft], { paddingTop: 8 + insets.top }, headerSides]} pointerEvents={landscape ? 'box-none' : undefined}>
+      <View style={[styles.header, closeButton && styles.closeHeader, wide && [styles.corner, closeButton ? styles.cornerRight : styles.cornerLeft], { paddingTop: 8 + insets.top }, headerSides]} pointerEvents={wide ? 'box-none' : undefined}>
         {!closeButton && leave}
-        {!landscape && titleText}
+        {!wide && titleText}
         {closeButton && leave}
       </View>
 
       {/* Fades out at an edge while there is more past it (Jay, 2026-10-16: every scrolling screen alike). */}
-      <FadingScrollView style={[styles.scrollView, landscape && { marginTop: insets.top }]} contentContainerStyle={[styles.content, landscape && styles.contentTop, { paddingBottom: 32 + insets.bottom, paddingHorizontal: side }]} showsVerticalScrollIndicator={false} removeClippedSubviews={clips} scrollEnabled={!held}>
-        {landscape && !tabs && <View style={styles.firstLine}>{titleText}</View>}
+      <FadingScrollView style={[styles.scrollView, wide && { marginTop: insets.top }]} contentContainerStyle={[styles.content, wide && styles.contentTop, { paddingBottom: 32 + insets.bottom, paddingHorizontal: side }]} showsVerticalScrollIndicator={false} removeClippedSubviews={clips} scrollEnabled={!held}>
+        {wide && !tabs && <View style={styles.firstLine}>{titleText}</View>}
         <ScrollHoldProvider hold={hold}>
           {tabs}
           {children}

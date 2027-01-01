@@ -156,14 +156,14 @@ export default function History() {
 | `hitSlop` | `number \| Insets` | | Makes the arrow or the X easier to hit. Check what's next to it first |
 | `titleVariant`, `titleStyle` | | `'headlineSmall'` | The title's type |
 | `tabs` | `ReactNode` | | A row of tabs, first on the page |
-| `maxContentWidth` | `number` | | The widest the content gets, in a landscape window |
+| `maxContentWidth` | `number` | | The widest the content gets, centered |
 | `onReset` | `() => void` | | Adds a red button at the end, which asks first |
 | `resetLabel` | `string` | `'Reset'` | That button, and the one in its question |
 | `resetConfirmTitle` | `string` | `'Reset Everything?'` | |
 | `resetConfirmBody` | `string` | `'This cannot be undone.'` | |
 | `fg`, `bg` | `string` | white on black, or black on white | |
 
-In a window wider than it is tall there's no header: the arrow or the X stands in its corner and the content runs the full height beside it.
+In a window wider than it is tall, or with room for the arrow beside `maxContentWidth` (an iPad held upright), there's no header: the arrow or the X stands in its corner and the content runs the full height beside it.
 
 **On Android, children scrolled off the page are taken off the screen,** which keeps a long page smooth. So put sections straight inside `Page` rather than in one wrapper, and draw nothing outside a section's own box. A menu that opens past its section would vanish with it, so while one is open, call `useHoldScroll(open)` in it: the page stays still until it closes. `useScrollHold` and `ScrollHoldProvider` are the other half, for a scrolling page of your own.
 
@@ -306,7 +306,7 @@ A view that fills its parent, for a screen or overlay that needs one of these:
 |------|------|---------|---|
 | `portalHost` | `boolean` | `false` | Gives it a Paper `Portal.Host`, so dialogs inside it are laid out in it. Never change it on a mounted frame, since that remounts everything inside |
 | `passThrough` | `boolean` | `false` | Lets touches through to what's under it, except on its children |
-| `maxContentWidth` | `number` | | The widest its content gets, centered, in a landscape window |
+| `maxContentWidth` | `number` | | The widest its content gets, centered |
 
 ## License
 

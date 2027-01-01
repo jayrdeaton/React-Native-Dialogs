@@ -77,7 +77,7 @@ src/
 
 ## Page
 
-- **In a window wider than tall there's no header band:** the arrow stands in the corner and the page runs the full height. `maxContentWidth` is side padding there, not a wrapper, since Android drops only the scroller's direct children.
+- **In a wide window there's no header band:** the arrow stands in the corner and the page runs the full height. Wide is wider than tall, or with room for the arrow beside `maxContentWidth`, so an iPad's pages are the same both ways up (Jay, 2027-01-01: no full-width pages on an upright iPad). `@tastic/profile` draws its two screens by the same rule (`widePage.ts` there): change both. `maxContentWidth` is side padding, not a wrapper, since Android drops only the scroller's direct children.
 - **On Android it drops children scrolled off the page** (`removeClippedSubviews`), which took a long stats page from 45 to 60 fps on a slow phone. So nothing may draw outside its own box, and an open menu holds the page still (`useHoldScroll`). Never switch the dropping off on a mounted page: that takes half a second on that phone.
 - **`closeButton` is for a page that opens over the screen it's on,** as Settings does: the X is where the games' cog is (8pt in from the window's top and right insets), so one spot opens and closes it, and it replaces the arrow so there's one way out (Jay, 2026-12-31). A page the app navigates to (Stats) keeps the arrow.
 - **`hitSlop` stays opt-in** (Jay). Whoever passes it checks what's next to the arrow.

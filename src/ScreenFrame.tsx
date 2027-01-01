@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { Portal } from 'react-native-paper'
 
 export interface ScreenFrameProps {
@@ -10,9 +10,8 @@ export interface ScreenFrameProps {
   /** Let touches fall through the frame to whatever is beneath it, so only its children claim them. For a frame
    * laid OVER other content (a dialog layer, a root-level overlay); a screen that owns the window leaves it off. */
   passThrough?: boolean
-  /** Cap on the content column's width in a landscape window only, centred: a stats list or a roster stretched
-   * across an 874pt-wide landscape screen reads badly. Portrait is never capped, so a portrait iPad or desktop
-   * window keeps its full width. Omit for no cap. */
+  /** Cap on the content column's width, centred: a stats list or a roster stretched across an 874pt-wide
+   * screen reads badly. Omit for no cap. */
   maxContentWidth?: number
 }
 
@@ -20,11 +19,9 @@ export interface ScreenFrameProps {
  * styles, but `portalHost` adds or removes the Portal.Host element, so it must be STATIC per call site (flipping it
  * at runtime would remount everything inside). */
 export function ScreenFrame({ children, portalHost = false, passThrough = false, maxContentWidth }: ScreenFrameProps) {
-  const { width, height } = useWindowDimensions()
-  const cappedWidth = maxContentWidth !== undefined && width > height ? maxContentWidth : undefined
   const pointerEvents = passThrough ? 'box-none' : undefined
   const column = (
-    <View style={[styles.column, cappedWidth !== undefined && { maxWidth: cappedWidth }]} pointerEvents={pointerEvents}>
+    <View style={[styles.column, maxContentWidth !== undefined && { maxWidth: maxContentWidth }]} pointerEvents={pointerEvents}>
       {children}
     </View>
   )

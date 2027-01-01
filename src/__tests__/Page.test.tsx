@@ -119,7 +119,7 @@ describe('Page', () => {
   })
 
   // Jay, 2026-11-30: on a phone held sideways the header band kept a sixth of the height, whatever was scrolled to.
-  describe('in a landscape window', () => {
+  describe('in a wide window', () => {
     const setWindow = (width: number, height: number) => (useWindowDimensions as jest.Mock).mockReturnValue({ width, height, scale: 3, fontScale: 1 })
     const scrollProps = () => (FadingScrollView as unknown as jest.Mock).mock.calls.at(-1)![0]
     const contentStyle = () => Object.assign({}, ...flatten(scrollProps().contentContainerStyle))
@@ -167,6 +167,35 @@ describe('Page', () => {
       setWindow(667, 375)
       render(page({ maxContentWidth: 640 }))
       expect(contentStyle().paddingHorizontal).toBe(60)
+    })
+
+    // Jay, 2027-01-01: an upright iPad's pages ran its full width.
+    it.each([
+      ['a 13-inch iPad', 1032, 1376, 216],
+      ['an iPad mini', 744, 1133, 72]
+    ])('%s held upright has the same page: capped, with the arrow in the corner', (_device, width, height, side) => {
+      setWindow(width, height)
+      render(page({ maxContentWidth: 640 }))
+
+      expect(header()).toMatchObject({ position: 'absolute', top: 0, left: 0 })
+      expect(renderedTexts()).toEqual(['Stats', 'section content'])
+      expect(contentStyle()).toMatchObject({ paddingTop: 14, paddingHorizontal: side })
+    })
+
+    it('upright with no room beside the cap, keeps the header and still caps the page', () => {
+      setWindow(700, 1000)
+      render(page({ maxContentWidth: 640 }))
+
+      expect(header().position).toBeUndefined()
+      expect(contentStyle().paddingHorizontal).toBe(50)
+    })
+
+    it('upright with no cap, runs the full width under its header', () => {
+      setWindow(1032, 1376)
+      render(page())
+
+      expect(header().position).toBeUndefined()
+      expect(contentStyle().paddingHorizontal).toBe(20)
     })
 
     it("draws the page's own tabs first, in the title's place", () => {

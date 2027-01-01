@@ -72,13 +72,13 @@ describe('ScreenFrame', () => {
     expect(columnProps().pointerEvents).toBeUndefined()
   })
 
-  it('caps the column only in a landscape window', () => {
+  it('caps the column, whichever way the window is turned', () => {
     const { unmount } = render(
       <ScreenFrame maxContentWidth={640}>
         <Probe />
       </ScreenFrame>
     )
-    expect(columnStyle().maxWidth).toBeUndefined()
+    expect(columnStyle().maxWidth).toBe(640)
     unmount()
 
     ;(useWindowDimensions as jest.Mock).mockReturnValue({ width: 874, height: 402, scale: 3, fontScale: 1 })

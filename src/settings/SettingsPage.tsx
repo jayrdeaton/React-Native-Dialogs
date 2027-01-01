@@ -220,7 +220,7 @@ export function SettingsPage({ visible, onDismiss, version, leading, children, r
   )
 }
 
-// The column's width, padding included in a window wider than tall and the rows' own in any other.
+// The column's width, padding included.
 const PAGE_MAX_WIDTH = 640
 
 const styles = StyleSheet.create({
@@ -250,10 +250,7 @@ const styles = StyleSheet.create({
     gap: 4
   },
   sections: {
-    alignSelf: 'center',
-    gap: 24,
-    maxWidth: PAGE_MAX_WIDTH,
-    width: '100%'
+    gap: 24
   },
   // Lined up with the toggles' labels: past the 36pt badge and the 12pt gap.
   silentNote: {
