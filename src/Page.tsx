@@ -2,12 +2,13 @@ import { useAutoPaperTheme } from '@rific/auto-paper'
 import { Button, IconButton } from '@rific/feedback-press'
 import { FadingScrollView } from '@rific/scroll-view/fading'
 import { type ReactNode, useState } from 'react'
-import { type Insets, Platform, type StyleProp, StyleSheet, type TextStyle, useWindowDimensions, View } from 'react-native'
+import { type Insets, Platform, type StyleProp, StyleSheet, type TextStyle, View } from 'react-native'
 import { Text } from 'react-native-paper'
 
 import { ConfirmDialog } from './ConfirmDialog'
 import { useLettering } from './Lettering'
 import { ScrollHoldProvider, useScrollHold } from './ScrollHold'
+import { useRoom } from './useRoom'
 
 // Paper's own names for its MD3 Text variants, which it doesn't export.
 type MD3TextVariant = 'displayLarge' | 'displayMedium' | 'displaySmall' | 'headlineLarge' | 'headlineMedium' | 'headlineSmall' | 'titleLarge' | 'titleMedium' | 'titleSmall' | 'labelLarge' | 'labelMedium' | 'labelSmall' | 'bodyLarge' | 'bodyMedium' | 'bodySmall'
@@ -78,7 +79,8 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
   const fg = fgOverride ?? (dark ? '#FFFFFF' : '#000000')
   const bg = bgOverride ?? (dark ? '#000000' : '#FFFFFF')
 
-  const { width, height } = useWindowDimensions()
+  const { room, onLayout } = useRoom()
+  const { width, height } = room
   const beside = BACK_GUTTER + Math.max(insets.left, insets.right)
   const capped = maxContentWidth === undefined ? 0 : (width - maxContentWidth) / 2 + CONTENT_SIDE
   const wide = width > height || capped >= beside
@@ -93,7 +95,7 @@ export function Page({ title, titleVariant = 'headlineSmall', titleStyle, onBack
   const headerSides = closeButton ? { paddingLeft: wide ? 0 : CONTENT_SIDE, paddingRight: 8 + insets.right } : { paddingLeft: 8 + insets.left }
 
   return (
-    <View style={[styles.container, { backgroundColor: bg }]}>
+    <View onLayout={onLayout} style={[styles.container, { backgroundColor: bg }]}>
       <View style={[styles.header, closeButton && styles.closeHeader, wide && [styles.corner, closeButton ? styles.cornerRight : styles.cornerLeft], { paddingTop: 8 + insets.top }, headerSides]} pointerEvents={wide ? 'box-none' : undefined}>
         {!closeButton && leave}
         {!wide && titleText}

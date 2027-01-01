@@ -163,7 +163,7 @@ export default function History() {
 | `resetConfirmBody` | `string` | `'This cannot be undone.'` | |
 | `fg`, `bg` | `string` | white on black, or black on white | |
 
-In a window wider than it is tall, or with room for the arrow beside `maxContentWidth` (an iPad held upright), there's no header: the arrow or the X stands in its corner and the content runs the full height beside it.
+In a window wider than it is tall, or with room for the arrow beside `maxContentWidth` (an iPad held upright), there's no header: the arrow or the X stands in its corner and the content runs the full height beside it. In a column of your own that's narrower than the window, the page goes by the column, and the arrow stands in the column's corner.
 
 **On Android, children scrolled off the page are taken off the screen,** which keeps a long page smooth. So put sections straight inside `Page` rather than in one wrapper, and draw nothing outside a section's own box. A menu that opens past its section would vanish with it, so while one is open, call `useHoldScroll(open)` in it: the page stays still until it closes. `useScrollHold` and `ScrollHoldProvider` are the other half, for a scrolling page of your own.
 

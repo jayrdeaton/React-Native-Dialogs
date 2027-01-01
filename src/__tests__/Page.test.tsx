@@ -198,6 +198,47 @@ describe('Page', () => {
       expect(contentStyle().paddingHorizontal).toBe(20)
     })
 
+    // HexFleet's pages are a 720 column, and there this one was crushed to a letter's width (2027-01-01).
+    it("goes by the room it's given in a column narrower than the window, and by the window again once it fills it", () => {
+      setWindow(1440, 900)
+      render(page({ maxContentWidth: 640 }))
+      expect(contentStyle().paddingHorizontal).toBe(420)
+      const { onLayout } = mockViewRender.mock.calls.find(([props]) => props.onLayout)![0] as { onLayout: (e: unknown) => void }
+      // What was drawn before is cleared, so header() reads the new one.
+      const lay = (width: number, height: number) => {
+        mockViewRender.mockClear()
+        act(() => onLayout({ nativeEvent: { layout: { width, height } } }))
+      }
+
+      lay(720, 900)
+      expect(contentStyle().paddingHorizontal).toBe(60)
+      expect(header()).toMatchObject({ position: 'absolute', top: 0, left: 0 })
+
+      // No room for the arrow beside the cap in this one.
+      lay(600, 900)
+      expect(contentStyle().paddingHorizontal).toBe(20)
+      expect(header().position).toBeUndefined()
+
+      // Hidden: no size to go by, so the last one stands.
+      lay(0, 0)
+      expect(contentStyle().paddingHorizontal).toBe(20)
+
+      lay(1440, 900)
+      expect(contentStyle().paddingHorizontal).toBe(420)
+    })
+
+    // A browser's window growing measures the page before it says its own new size, and never again once the column has stopped growing.
+    it('keeps to its column when the window grows after the page was measured', () => {
+      setWindow(700, 900)
+      const { rerender } = render(page({ maxContentWidth: 640 }))
+      const { onLayout } = mockViewRender.mock.calls.find(([props]) => props.onLayout)![0] as { onLayout: (e: unknown) => void }
+      act(() => onLayout({ nativeEvent: { layout: { width: 720, height: 900 } } }))
+
+      setWindow(1440, 900)
+      rerender(page({ maxContentWidth: 640 }))
+      expect(contentStyle().paddingHorizontal).toBe(60)
+    })
+
     it("draws the page's own tabs first, in the title's place", () => {
       const { unmount } = render(page({ tabs: <Text>tabs</Text> }))
       expect(renderedTexts()).toEqual(['tabs', 'section content'])
